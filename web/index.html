@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#073f3b" />
+    <meta name="color-scheme" content="light" />
+    <title>Fluxo · Laboratório Smart Grid</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="bar">
+        <a class="brand" href="#simulador" aria-label="Fluxo, simulador"
+          ><span class="mark" aria-hidden="true"
+            ><svg width="23" height="23" viewBox="0 0 24 24">
+              <path
+                d="M14 2 4 14h7l-2 8L21 9h-8z"
+                fill="currentColor"
+              /></svg></span
+          >Fluxo<span class="brand-sub">Smart Grid Lab</span></a
+        >
+        <nav aria-label="Navegação principal">
+          <a href="#simulador">Simulador</a><a href="#metodo">Metodologia</a>
+        </nav>
+        <button type="button" id="present">
+          <span aria-hidden="true">⛶</span> Tela cheia
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-text">
+          <p class="eyebrow">
+            <span class="pulse"></span> LABORATÓRIO DE SMART GRID
+          </p>
+          <h1 id="title">Simulador residencial</h1>
+          <p>
+            Compare o custo da energia ao mudar o horário da lavagem na Tarifa
+            Branca.
+          </p>
+          <div class="hero-foot">
+            <span>OpenDSS + Python</span><i></i><span>Dados fictícios</span>
+          </div>
+        </div>
+        <canvas
+          id="house"
+          aria-label="Modelo de uma casa ligada à rede monofásica de 220 volts"
+          role="img"
+        ></canvas>
+      </section>
+      <section id="simulador" aria-labelledby="overview">
+        <div class="section-head">
+          <h2 id="overview">Resumo da simulação</h2>
+          <span id="current" class="context" aria-live="polite"
+            >Carregando cenário…</span
+          >
+        </div>
+        <div class="metrics">
+          <article class="metric">
+            <div class="metric-label">
+              <i data-icon="clock"></i>Custo habitual
+            </div>
+            <strong id="usualCost">—</strong
+            ><small id="usualTime">Custo da casa no dia</small>
+          </article>
+          <article class="metric">
+            <div class="metric-label">
+              <i data-icon="calendar"></i>Custo agendado
+            </div>
+            <strong id="bestCost">—</strong
+            ><small id="bestTime">Custo da casa no dia</small>
+          </article>
+          <article class="metric saving">
+            <div class="metric-label">
+              <i data-icon="trend"></i>Economia no dia
+            </div>
+            <strong id="savings">—</strong
+            ><small id="percent">Redução do custo diário</small>
+          </article>
+          <article class="metric">
+            <div class="metric-label">
+              <i data-icon="bolt"></i>Energia da casa
+            </div>
+            <strong id="energy">—</strong
+            ><small>Igual nos dois horários de uso</small>
+          </article>
+        </div>
+        <div class="workspace">
+          <article class="panel plot">
+            <div class="plot-head">
+              <div>
+                <p class="kicker">PERFIL DE 24 HORAS</p>
+                <h2 id="chartTitle">Demanda da residência</h2>
+              </div>
+              <div class="switch" role="group" aria-label="Grandeza do gráfico">
+                <button type="button" id="power" aria-pressed="true">
+                  Potência</button
+                ><button type="button" id="voltage" aria-pressed="false">
+                  Tensão
+                </button>
+              </div>
+            </div>
+            <div class="legend">
+              <span><b class="line usual"></b>Habitual</span
+              ><span><b class="line best"></b>Agendado</span>
+            </div>
+            <div
+              id="chart"
+              role="img"
+              aria-label="Curvas horárias dos dois cenários"
+            ></div>
+            <div class="bands">
+              <b>Tarifa</b><span><i class="fora"></i>Fora de ponta</span
+              ><span><i class="intermediario"></i>Intermediária</span
+              ><span><i class="ponta"></i>Ponta</span>
+            </div>
+            <p id="reading" class="reading" aria-live="polite"></p>
+          </article>
+          <aside class="panel settings">
+            <p class="kicker">AGENDAMENTO</p>
+            <h2>Configurar cenário</h2>
+            <form id="config">
+              <label>Exemplo<select id="example"></select></label>
+              <label
+                >Tipo de dia<select id="day">
+                  <option value="util">Dia útil</option>
+                  <option value="livre">Fim de semana ou feriado</option>
+                </select></label
+              >
+              <div class="pair">
+                <label>Disponível às<select id="earliest"></select></label
+                ><label>Terminar até<select id="deadline"></select></label>
+              </div>
+              <label>Início habitual<select id="usual"></select></label>
+              <button class="primary" type="submit">
+                <span aria-hidden="true">▷</span> Simular agendamento
+              </button>
+            </form>
+            <p id="feedback" role="status"></p>
+          </aside>
+        </div>
+        <details class="panel detail">
+          <summary>Resultados por hora <span>24 intervalos</span></summary>
+          <div class="scroll">
+            <table>
+              <caption>
+                Potência ativa e tensão na casa, calculadas pelo OpenDSS
+              </caption>
+              <thead>
+                <tr>
+                  <th>Início</th>
+                  <th>R$/kWh</th>
+                  <th>Habitual (kW)</th>
+                  <th>Agendado (kW)</th>
+                  <th>Habitual (V)</th>
+                  <th>Agendado (V)</th>
+                </tr>
+              </thead>
+              <tbody id="hours"></tbody>
+            </table>
+          </div>
+        </details>
+        <details class="panel detail">
+          <summary>Horários avaliados <span>Custo do ciclo</span></summary>
+          <div id="choices" class="choices"></div>
+        </details>
+      </section>
+      <section id="metodo" hidden aria-labelledby="methodTitle">
+        <div class="section-head">
+          <h2 id="methodTitle">Como o experimento funciona</h2>
+        </div>
+        <div class="method-grid">
+          <article class="panel">
+            <p class="kicker">CONSUMO</p>
+            <h2>Um ciclo, duas horas</h2>
+            <p>
+              A casa tem um perfil fixo de 5,64 kWh por dia. A lavadora
+              acrescenta 0,24 kWh na primeira hora e 0,12 kWh na segunda. O
+              ciclo permanece inteiro em todos os horários.
+            </p>
+            <p>
+              Os 6 kWh do exemplo equivalem a 180 kWh em 30 dias iguais. A EPE
+              registrou média residencial brasileira de 178,4 kWh em dezembro de
+              2025. Modelos registrados no Inmetro dão escala ao ciclo fictício
+              de 0,36 kWh.
+            </p>
+          </article>
+          <article class="panel">
+            <p class="kicker">PREÇO</p>
+            <h2>Três faixas tarifárias</h2>
+            <ul>
+              <li><b>R$ 1,70/kWh</b> na ponta, das 18h às 21h.</li>
+              <li><b>R$ 1,10/kWh</b> das 17h às 18h e das 21h às 22h.</li>
+              <li>
+                <b>R$ 0,70/kWh</b> nos demais horários e durante todo o fim de
+                semana ou feriado nacional.
+              </li>
+            </ul>
+            <p>
+              Preços e horários são didáticos. O cálculo cobre somente a energia
+              do dia. Tributos e demais componentes da fatura ficam fora do
+              modelo.
+            </p>
+          </article>
+          <article class="panel">
+            <p class="kicker">DECISÃO</p>
+            <h2>Busca por menor custo</h2>
+            <p>
+              O Python testa cada início permitido pelo morador. Multiplica o
+              consumo de cada hora pelo preço correspondente e soma os custos.
+              Entre horários com o mesmo custo, escolhe o primeiro disponível.
+            </p>
+            <p>
+              A tabela de horários avaliados permite conferir a decisão. O custo
+              total da casa também inclui os aparelhos fixos.
+            </p>
+          </article>
+          <article class="panel">
+            <p class="kicker">REDE ELÉTRICA</p>
+            <h2>Da fonte até a casa</h2>
+            <p>
+              O OpenDSS resolve o fluxo de potência em 24 estados horários de
+              cada cenário. O circuito tem uma fonte equivalente de 220 V a 60
+              Hz, um ramal de 30 m e uma carga com fator de potência 0,95.
+            </p>
+            <p>
+              A aba Tensão mostra a queda de tensão na entrada da casa. Os
+              parâmetros da rede são ilustrativos e as perdas no ramal ficam
+              fora do custo residencial.
+            </p>
+          </article>
+        </div>
+        <div class="panel sources">
+          <h2>Referências do modelo</h2>
+          <p>
+            Fontes de calibração para os exemplos fictícios. A consulta aos
+            links requer internet.
+          </p>
+          <a
+            href="https://www.epe.gov.br/sites-pt/areas-de-atuacao/energia-eletrica/WorkshopCOPAM/%5BEPE%5D%20Mercado_Consumo_IV%20TRI%202025%20COPAM_03-2026.pdf#page=19"
+            >EPE · Consumo residencial médio ↗</a
+          >
+          <a
+            href="https://registro.inmetro.gov.br/consulta/detalhe.aspx?NumeroRegistro=001903%2F2023&amp;pag=1"
+            >Inmetro · Consumo por ciclo ↗</a
+          >
+          <a href="https://www.cemig.com.br/valores-e-tarifas/tarifas-vigentes/"
+            >Cemig · Referência de preços ↗</a
+          >
+          <a
+            href="https://www.gov.br/aneel/pt-br/assuntos/tarifas/entenda-a-tarifa/tarifa-branca"
+            >ANEEL · Regras da Tarifa Branca ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer><b>Fluxo</b><span>ETEC · Laboratório de Smart Grid</span></footer>
+  </body>
+</html>

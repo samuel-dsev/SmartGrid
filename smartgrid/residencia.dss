@@ -1,0 +1,8 @@
+! Equivalente monofasico de 220 V entre o condutor e a referencia.
+clear
+set defaultbasefrequency=60
+new circuit.residencia phases=1 bus1=origem.1 basekv=0.220 pu=1 frequency=60
+! Impedancia equivalente de ida e retorno do ramal ficticio de 30 metros.
+new line.ramal phases=1 bus1=origem.1 bus2=casa.1 length=0.03 units=km r1=2.8 x1=0.16 r0=2.8 x0=0.16 c1=0 c0=0
+new load.residencia phases=1 bus1=casa.1.0 conn=wye kv=0.220 kw=0.1 pf=0.95 model=1
+set mode=snapshot controlmode=off
